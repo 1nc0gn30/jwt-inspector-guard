@@ -1,4 +1,4 @@
-"""Hardened ThreadingHTTPServer serving the JWT Inspector Guard v2.6.0 Web UI and REST API.
+"""Hardened ThreadingHTTPServer serving the JWT Inspector Guard v2.7.0 Web UI and REST API.
 
 Serves the static ``public/`` directory at ``/`` and exposes the JSON REST API
 under ``/api/`` on loopback (``127.0.0.1:8124`` by default) with:
@@ -24,7 +24,7 @@ from urllib.parse import unquote, urlparse
 # ---------------------------------------------------------------------------
 # Constants & Public Directory Resolution
 # ---------------------------------------------------------------------------
-APP_VERSION = "2.6.0"
+APP_VERSION = "2.7.0"
 MAX_JSON_BODY_BYTES = 1_048_576  # 1 MiB hard cap
 MAX_TIMING_TRIALS = 5000
 
@@ -689,7 +689,7 @@ class ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
 
 
 def run_server(host: str = "127.0.0.1", port: int = 8124, open_browser: bool = True) -> None:
-    """Start the JWT Inspector Guard v2.6.0 web UI & REST API server."""
+    """Start the JWT Inspector Guard v2.7.0 web UI & REST API server."""
     server = ThreadingHTTPServer((host, port), JWTInspectorHandler)
     url = f"http://{host}:{port}"
     print(f"  JWT Inspector Guard v{APP_VERSION} UI -> {url}")

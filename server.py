@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-JWT Inspector Guard v2.6.0 - Sovereign Standalone Web & REST Server
+JWT Inspector Guard v2.7.0 - Sovereign Standalone Web & REST Server
 Listens on http://127.0.0.1:8124 by default.
 """
 
@@ -23,7 +23,7 @@ from jwt_inspector_guard.ui_server import run_server
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="jwt-inspector-guard-server",
-        description="JWT Inspector Guard v2.6.0 loopback Web UI and REST API server.",
+        description="JWT Inspector Guard v2.7.0 loopback Web UI and REST API server.",
     )
     parser.add_argument(
         "--host",
@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Open the UI in the default browser after startup",
     )
     args = parser.parse_args(argv)
-    print(f"Starting JWT Inspector Guard v2.6.0 on http://{args.host}:{args.port} ...")
+    print(f"Starting JWT Inspector Guard v2.7.0 on http://{args.host}:{args.port} ...")
     run_server(host=args.host, port=args.port, open_browser=args.open)
     return 0
 

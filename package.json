@@ -1,6 +1,6 @@
 {
   "name": "jwt-inspector-guard",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Zero-Egress Cryptographic JWT Security Auditor, Inspector & Exploit Fuzzer — Desktop Workstation",
   "main": "electron/main.cjs",
   "bin": {

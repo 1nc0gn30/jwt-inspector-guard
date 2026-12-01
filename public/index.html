@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>JWT Inspector Guard v2.6.0 — Local Cryptographic JWT, JWKS &amp; DPoP Auditor</title>
+  <title>JWT Inspector Guard v2.7.0 — Local Cryptographic JWT, JWKS &amp; DPoP Auditor</title>
   <meta name="description" content="Zero-egress JWT decoder, HS256/384/512 &amp; RS256/ES256 JWK verifier, CVE security linter, weak-secret cracker, RFC 9449 DPoP studio, and 11-tool MCP server.">
   <meta name="author" content="Neal Frazier Tech (@1nc0gn30) • NullAI Platform">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="canonical" href="https://jwtguard.nullai.tech/">
-  <meta property="og:title" content="JWT Inspector Guard v2.6.0 — Local Cryptographic JWT, JWKS &amp; DPoP Auditor">
+  <meta property="og:title" content="JWT Inspector Guard v2.7.0 — Local Cryptographic JWT, JWKS &amp; DPoP Auditor">
   <meta property="og:description" content="Zero-egress JWT decoder, HS256/384/512 &amp; RS256/ES256 JWK verifier, RFC 9449 DPoP proof studio, and 11-tool MCP server. 100% Free &amp; Open-Access.">
   <meta property="og:url" content="https://jwtguard.nullai.tech/">
   <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
       {
         "@type": "WebApplication",
         "name": "JWT Inspector Guard",
-        "softwareVersion": "2.6.0",
+        "softwareVersion": "2.7.0",
         "url": "https://jwtguard.nullai.tech/",
         "applicationCategory": "SecurityApplication",
         "operatingSystem": "Linux, macOS, Windows, Web",
@@ -58,10 +58,10 @@
           },
           {
             "@type": "Question",
-            "name": "Which cryptographic algorithms and standards are supported in v2.6.0?",
+            "name": "Which cryptographic algorithms and standards are supported in v2.7.0?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "v2.6.0 supports HS256/HS384/HS512 HMAC verification and minting, RS256/ES256 JWK signature verification, fail-closed alg:none rejection, RFC 7519 claims validation, RFC 7638 JWK thumbprints, RFC 9449 ECDSA P-256 DPoP proofs, empirical timing benchmarks, and 11 JSON-RPC 2.0 MCP tools."
+              "text": "v2.7.0 supports HS256/HS384/HS512 HMAC verification and minting, RS256/ES256 JWK signature verification, fail-closed alg:none rejection, RFC 7519 claims validation, RFC 7638 JWK thumbprints, RFC 9449 ECDSA P-256 DPoP proofs, empirical timing benchmarks, and 11 JSON-RPC 2.0 MCP tools."
             }
           },
           {
@@ -542,7 +542,7 @@
         <img src="/assets/icon.png" alt="JWT Inspector Guard cryptographic seal icon" width="38" height="38">
         <div>
           <h1>JWT Inspector Guard</h1>
-          <div class="brand-sub">v2.6.0 • Local Cryptographic JWT, JWKS &amp; RFC 9449 DPoP Workstation</div>
+          <div class="brand-sub">v2.7.0 • Local Cryptographic JWT, JWKS &amp; RFC 9449 DPoP Workstation</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -699,6 +699,7 @@
             <button type="button" data-tamper="strip_signature">Strip Signature</button>
           </div>
           <div id="tamperResult" class="status-banner" aria-live="polite">Select a mutation vector above to transform the active token.</div>
+        <div id="tamperDiff" class="diff-list" aria-live="polite"></div>
         </div>
 
         <div class="card">
@@ -800,7 +801,7 @@
     <section id="panelExport" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnExport">
       <div class="card">
         <div class="card-header">
-          <h2>Export Local Audit Dossier (v2.6.0)</h2>
+          <h2>Export Local Audit Dossier (v2.7.0)</h2>
           <div class="btn-row">
             <button id="exportJsonBtn" class="btn-primary" type="button">Download JSON Report</button>
             <button id="exportMdBtn" class="btn-sapphire" type="button">Download Markdown Report</button>
@@ -824,11 +825,12 @@
     </div>
   </footer>
 
+  <script src="tamper_diff.js"></script>
   <script>
     (function () {
       'use strict';
 
-      var APP_VERSION = '2.6.0';
+      var APP_VERSION = '2.7.0';
       var API_ONLINE = false;
       var SERVER_CATALOG = [];
       var LAST_DPOP_JKT = '';
@@ -1393,6 +1395,36 @@
         }
       }
 
+      function renderTamperDiff(beforeToken, afterToken) {
+        var host = document.getElementById('tamperDiff');
+        while (host.firstChild) host.removeChild(host.firstChild);
+        try {
+          var TD = window.TamperDiff || (typeof TamperDiff !== 'undefined' ? TamperDiff : null);
+          if (!TD) return;
+          var bp = beforeToken.split('.'), ap = afterToken.split('.');
+          if (bp.length < 2 || ap.length < 2) return;
+          var entries = TD.diffObjects(decodeB64uJson(bp[0]), decodeB64uJson(ap[0]))
+            .concat(TD.diffObjects(decodeB64uJson(bp[1] || 'e30'), decodeB64uJson(ap[1] || 'e30')));
+          var changed = entries.filter(function (e) { return e.kind !== 'same'; });
+          var head = document.createElement('div');
+          head.className = 'diff-summary';
+          head.textContent = changed.length + ' field change(s) across header + payload';
+          host.appendChild(head);
+          changed.slice(0, 12).forEach(function (e) {
+            var row = document.createElement('div');
+            row.className = 'diff-row diff-' + e.kind;
+            var k = document.createElement('code');
+            k.textContent = e.key;
+            var v = document.createElement('span');
+            v.textContent = e.kind === 'added' ? '+ ' + e.after : (e.kind === 'removed' ? '− ' + e.before : e.before + ' → ' + e.after);
+            row.appendChild(k);
+            row.appendChild(document.createTextNode(' '));
+            row.appendChild(v);
+            host.appendChild(row);
+          });
+        } catch (e) {}
+      }
+
       async function runTamperAction(attackType) {
         var out = document.getElementById('tamperResult');
         var token = document.getElementById('tokenInput').value.trim();
@@ -1405,6 +1437,7 @@
             var res = await apiPost('/api/tamper', { token: token, type: attackType });
             document.getElementById('tokenInput').value = res.tampered_token;
             await inspectActiveToken();
+            renderTamperDiff(token, res.tampered_token);
             setBanner(out, 'status-warn', 'Applied ' + attackType + ' mutation via :8124/api/tamper.');
             return;
           }
@@ -1436,6 +1469,7 @@
         }
         document.getElementById('tokenInput').value = mutated;
         await inspectActiveToken();
+        renderTamperDiff(token, mutated);
         setBanner(out, 'status-warn', 'Applied ' + attackType + ' mutation locally.');
       }
 

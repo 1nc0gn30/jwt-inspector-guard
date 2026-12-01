@@ -26,7 +26,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "jwt-inspector-guard"
-SERVER_VERSION = "2.6.0"
+SERVER_VERSION = "2.7.0"
 
 from . import (
     base64_url as _b64_mod,
