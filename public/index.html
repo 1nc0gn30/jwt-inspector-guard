@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>JWT Inspector Guard v2.7.0 — Local Cryptographic JWT, JWKS &amp; DPoP Auditor</title>
+  <title>JWT Inspector Guard v2.8.1 — Local Cryptographic JWT, JWKS &amp; DPoP Auditor</title>
   <meta name="description" content="Zero-egress JWT decoder, HS256/384/512 &amp; RS256/ES256 JWK verifier, CVE security linter, weak-secret cracker, RFC 9449 DPoP studio, and 11-tool MCP server.">
   <meta name="author" content="Neal Frazier Tech (@1nc0gn30) • NullAI Platform">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="canonical" href="https://jwtguard.nullai.tech/">
-  <meta property="og:title" content="JWT Inspector Guard v2.7.0 — Local Cryptographic JWT, JWKS &amp; DPoP Auditor">
+  <meta property="og:title" content="JWT Inspector Guard v2.8.1 — Local Cryptographic JWT, JWKS &amp; DPoP Auditor">
   <meta property="og:description" content="Zero-egress JWT decoder, HS256/384/512 &amp; RS256/ES256 JWK verifier, RFC 9449 DPoP proof studio, and 11-tool MCP server. 100% Free &amp; Open-Access.">
   <meta property="og:url" content="https://jwtguard.nullai.tech/">
   <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
       {
         "@type": "WebApplication",
         "name": "JWT Inspector Guard",
-        "softwareVersion": "2.7.0",
+        "softwareVersion": "2.8.0",
         "url": "https://jwtguard.nullai.tech/",
         "applicationCategory": "SecurityApplication",
         "operatingSystem": "Linux, macOS, Windows, Web",
@@ -58,10 +58,10 @@
           },
           {
             "@type": "Question",
-            "name": "Which cryptographic algorithms and standards are supported in v2.7.0?",
+            "name": "Which cryptographic algorithms and standards are supported in v2.8.1?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "v2.7.0 supports HS256/HS384/HS512 HMAC verification and minting, RS256/ES256 JWK signature verification, fail-closed alg:none rejection, RFC 7519 claims validation, RFC 7638 JWK thumbprints, RFC 9449 ECDSA P-256 DPoP proofs, empirical timing benchmarks, and 11 JSON-RPC 2.0 MCP tools."
+              "text": "v2.8.1 supports HS256/HS384/HS512 HMAC verification and minting, RS256/ES256 JWK signature verification, fail-closed alg:none rejection, RFC 7519 claims validation, RFC 7638 JWK thumbprints, RFC 9449 ECDSA P-256 DPoP proofs, empirical timing benchmarks, and 11 JSON-RPC 2.0 MCP tools."
             }
           },
           {
@@ -440,6 +440,60 @@
       word-break: break-word;
     }
 
+    .life-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 960px) {
+      .life-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .life-cell { min-width: 0; }
+    .life-clock {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 4px;
+      color: var(--text);
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+    .life-sub {
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .life-meter-wrap { margin-top: 18px; }
+    .life-meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      gap: 8px;
+    }
+    .life-pct { color: var(--text); font-weight: 700; white-space: nowrap; }
+    .life-meter-track {
+      height: 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .life-meter-fill {
+      height: 100%;
+      background: var(--emerald);
+      transition: width 1s linear;
+    }
+    .life-meter-fill.mid { background: var(--amber); }
+    .life-meter-fill.hot { background: var(--crimson); }
+
     .status-banner {
       padding: 12px 14px;
       border-radius: 10px;
@@ -533,6 +587,49 @@
       padding: 6px 10px;
       word-break: break-all;
     }
+
+    /* --- PANEL 7: Batch Inspector --- */
+    .batch-summary {
+      margin: 14px 0 4px;
+      font-size: 0.86rem;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .batch-summary .pill {
+      margin: 0 2px;
+    }
+    .batch-results {
+      margin-top: 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      min-width: 620px;
+    }
+    .audit-table th,
+    .audit-table td {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .audit-table thead th {
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.68rem;
+    }
+    .audit-table tbody tr:last-child td {
+      border-bottom: none;
+    }
   </style>
 </head>
 <body>
@@ -542,7 +639,7 @@
         <img src="/assets/icon.png" alt="JWT Inspector Guard cryptographic seal icon" width="38" height="38">
         <div>
           <h1>JWT Inspector Guard</h1>
-          <div class="brand-sub">v2.7.0 • Local Cryptographic JWT, JWKS &amp; RFC 9449 DPoP Workstation</div>
+          <div class="brand-sub">v2.8.1 • Local Cryptographic JWT, JWKS &amp; RFC 9449 DPoP Workstation</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -587,6 +684,7 @@
       <button class="tab-btn" role="tab" id="tabBtnDpop" aria-selected="false" aria-controls="panelDpop" data-tab="panelDpop" type="button">4. RFC 9449 DPoP Studio</button>
       <button class="tab-btn" role="tab" id="tabBtnJwks" aria-selected="false" aria-controls="panelJwks" data-tab="panelJwks" type="button">5. JWKS &amp; Timing Lab</button>
       <button class="tab-btn" role="tab" id="tabBtnExport" aria-selected="false" aria-controls="panelExport" data-tab="panelExport" type="button">6. Export Report</button>
+      <button class="tab-btn" role="tab" id="tabBtnBatch" aria-selected="false" aria-controls="panelBatch" data-tab="panelBatch" type="button">7. Batch Inspector</button>
     </nav>
 
     <!-- PANEL 1: Decode & Security Audit -->
@@ -603,6 +701,35 @@
         <div class="stat-tile">
           <div class="stat-k">Security Risk Verdict</div>
           <div id="statRisk" class="stat-v">LOW (100/100)</div>
+        </div>
+      </div>
+
+      <div class="card" id="lifeCard" style="margin-bottom:16px;" hidden>
+        <div class="card-header">
+          <h2>Token Lifetime <span style="font-weight:400;font-size:0.72rem;color:var(--text-muted);">(live · auto-updates every second)</span></h2>
+          <span id="lifeStatusPill" class="pill pill-emerald">NO CLOCK</span>
+        </div>
+        <div class="life-grid">
+          <div class="life-cell">
+            <div class="stat-k">Time Remaining</div>
+            <div id="lifeClock" class="life-clock">--:--:--</div>
+          </div>
+          <div class="life-cell">
+            <div class="stat-k">Expires At (epoch)</div>
+            <div id="lifeExp" class="life-sub">—</div>
+          </div>
+          <div class="life-cell">
+            <div class="stat-k">Age Since iat</div>
+            <div id="lifeAge" class="life-sub">—</div>
+          </div>
+          <div class="life-cell">
+            <div class="stat-k">nbf Unlocks In</div>
+            <div id="lifeNbf" class="life-sub">—</div>
+          </div>
+        </div>
+        <div class="life-meter-wrap">
+          <div class="life-meter-track"><div id="lifeMeter" class="life-meter-fill" style="width:0%"></div></div>
+          <div class="life-meter-labels"><span>issued (iat)</span><span id="lifePct" class="life-pct">0% consumed</span><span>exp</span></div>
         </div>
       </div>
 
@@ -826,7 +953,7 @@
     <section id="panelExport" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnExport">
       <div class="card">
         <div class="card-header">
-          <h2>Export Local Audit Dossier (v2.7.0)</h2>
+          <h2>Export Local Audit Dossier (v2.8.1)</h2>
           <div class="btn-row">
             <button id="exportJsonBtn" class="btn-primary" type="button">Download JSON Report</button>
             <button id="exportMdBtn" class="btn-sapphire" type="button">Download Markdown Report</button>
@@ -834,6 +961,26 @@
           </div>
         </div>
         <pre id="exportPreview" class="code-box"></pre>
+      </div>
+    </section>
+
+    <!-- PANEL 7: Batch Inspector -->
+    <section id="panelBatch" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnBatch">
+      <div class="card">
+        <div class="card-header">
+          <h2>Batch JWT Risk Inspector</h2>
+          <div class="btn-row">
+            <button id="batchRunBtn" class="btn-primary" type="button">Run Audit</button>
+            <button id="batchCsvBtn" class="btn-sapphire" type="button" disabled>Download CSV</button>
+          </div>
+        </div>
+        <p class="status-muted">Paste one captured JWT per line (&sect; header.payload.signature). Comments with <code>//</code> or <code>#</code> are ignored and duplicate tokens are de-duplicated. Everything runs client-side — nothing leaves this browser. Rows are triaged worst-first.</p>
+        <div class="field-group">
+          <label class="field-label" for="batchInput">Captured JWTs</label>
+          <textarea id="batchInput" rows="7" spellcheck="false" placeholder="eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyIn0.abc...&#10;eyJhbGciOiJub25lIn0.eyJzdWIiOiJhZG1pbiJ9.&#10;// optional comment"></textarea>
+        </div>
+        <div id="batchSummary" class="batch-summary" aria-live="polite"></div>
+        <div id="batchResults" class="batch-results" aria-live="polite"></div>
       </div>
     </section>
   </main>
@@ -852,11 +999,13 @@
 
   <script src="tamper_diff.js"></script>
   <script src="rsa_minter.js"></script>
+  <script src="token_lifetime.js"></script>
+  <script src="batch_guard.js"></script>
   <script>
     (function () {
       'use strict';
 
-      var APP_VERSION = '2.7.0';
+      var APP_VERSION = '2.8.1';
       var API_ONLINE = false;
       var SERVER_CATALOG = [];
       var LAST_DPOP_JKT = '';
@@ -1842,6 +1991,143 @@
         document.getElementById('copyReportBtn').addEventListener('click', function () {
           navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(LAST_AUDIT, null, 2));
         });
+
+        // --- PANEL 7: Batch Inspector ---
+        var RISK_PILL = { 'LOW': 'pill pill-emerald', 'MEDIUM': 'pill pill-amber', 'HIGH': 'pill pill-gold', 'CRITICAL': 'pill pill-crimson' };
+        function riskPillClass(r) { return RISK_PILL[r] || 'pill'; }
+        function escHtml(s) {
+          return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+          });
+        }
+        function runBatchAudit() {
+          var area = document.getElementById('batchInput');
+          var sum = document.getElementById('batchSummary');
+          var out = document.getElementById('batchResults');
+          var csvBtn = document.getElementById('batchCsvBtn');
+          if (typeof BatchGuard === 'undefined') { sum.textContent = 'Batch engine unavailable.'; return; }
+          if (!area.value.trim()) { sum.textContent = 'Paste one or more JWTs first.'; out.innerHTML = ''; csvBtn.disabled = true; return; }
+          var now = Math.floor(Date.now() / 1000);
+          var result = BatchGuard.auditBatch(area.value, now);
+          var s = result.summary;
+          sum.innerHTML = 'Total <strong>' + s.total + '</strong> · valid ' + s.valid +
+            ' · malformed <strong>' + s.malformed + '</strong> · ' +
+            (s.critical ? '<span class="pill pill-crimson">' + s.critical + ' critical</span> ' : '') +
+            (s.high ? '<span class="pill pill-gold">' + s.high + ' high</span> ' : '') +
+            (s.medium ? '<span class="pill pill-amber">' + s.medium + ' medium</span> ' : '') +
+            (s.low ? '<span class="pill pill-emerald">' + s.low + ' low</span> ' : '') +
+            '· avg score <strong>' + s.avgScore + '</strong>';
+          var table = '<div class="table-wrap"><table class="audit-table"><thead><tr>' +
+            '<th>#</th><th>alg</th><th>typ</th><th>exp</th><th>entropy</th><th>score</th><th>risk</th><th>top finding</th>' +
+            '</tr></thead><tbody>';
+          result.rows.forEach(function (row, idx) {
+            var top = (row.findings && row.findings[0]) ? row.findings[0].title : '—';
+            table += '<tr><td>' + (idx + 1) + '</td><td>' + escHtml(row.alg || '—') + '</td><td>' + escHtml(row.typ || '—') + '</td>' +
+              '<td>' + escHtml(row.expStatus || '—') + (row.expDeltaSec ? ' (' + row.expDeltaSec + 's)' : '') + '</td>' +
+              '<td>' + (typeof row.entropy === 'number' ? row.entropy.toFixed(2) : '—') + '</td>' +
+              '<td>' + row.score + '</td><td><span class="' + riskPillClass(row.risk) + '">' + (row.risk || '—') + '</span></td>' +
+              '<td>' + escHtml(top) + '</td></tr>';
+          });
+          table += '</tbody></table></div>';
+          out.innerHTML = table;
+          csvBtn.disabled = false;
+          csvBtn.setAttribute('data-rows-json', JSON.stringify(result.rows));
+        }
+        var batchRunBtn = document.getElementById('batchRunBtn');
+        if (batchRunBtn) batchRunBtn.addEventListener('click', runBatchAudit);
+        var batchCsvBtn = document.getElementById('batchCsvBtn');
+        if (batchCsvBtn) batchCsvBtn.addEventListener('click', function () {
+          if (typeof BatchGuard === 'undefined') return;
+          var rows = [];
+          try { rows = JSON.parse(batchCsvBtn.getAttribute('data-rows-json') || '[]'); } catch (e) {}
+          if (rows.length) downloadText('batch-audit.csv', BatchGuard.toCsv(rows), 'text/csv');
+        });
+      }
+
+      function b64uDecodeJson(s) {
+        try {
+          var p = s.replace(/-/g, '+').replace(/_/g, '/');
+          while (p.length % 4) p += '=';
+          var bin = atob(p);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          var utf8 = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          return JSON.parse(utf8);
+        } catch (e) { return null; }
+      }
+
+      function lifePill(html, cls) {
+        var pill = document.getElementById('lifeStatusPill');
+        pill.innerHTML = html;
+        if (cls) { pill.className = cls; }
+      }
+
+      function tickLifetime() {
+        var card = document.getElementById('lifeCard');
+        var input = document.getElementById('tokenInput');
+        var raw = input ? (input.value || '').trim() : '';
+        if (typeof TokenLifetime === 'undefined') { return; }
+        var parts = raw.split('.');
+        if (parts.length < 2) {
+          card.hidden = true;
+          return;
+        }
+        var payload = b64uDecodeJson(parts[1]);
+        if (!payload) { card.hidden = true; return; }
+        card.hidden = false;
+        var a = TokenLifetime.analyzeToken(payload);
+
+        var clock = document.getElementById('lifeClock');
+        var expEl = document.getElementById('lifeExp');
+        var ageEl = document.getElementById('lifeAge');
+        var nbfEl = document.getElementById('lifeNbf');
+        var meter = document.getElementById('lifeMeter');
+        var pctEl = document.getElementById('lifePct');
+
+        var pillClass = 'pill pill-emerald', pillText;
+        switch (a.status) {
+          case 'EXPIRED':
+            pillClass = 'pill pill-crimson';
+            pillText = 'EXPIRED ' + TokenLifetime.compact(a.secPastExp) + ' past exp';
+            break;
+          case 'NOT_YET_VALID':
+            pillClass = 'pill pill-amber';
+            pillText = 'NOT YET VALID · unlocks in ' + TokenLifetime.hms(a.nbfSec);
+            break;
+          case 'NO_EXP':
+            pillClass = 'pill';
+            pillText = 'NO EXP CLAIM';
+            break;
+          default:
+            pillClass = a.remainingSec <= 3600 ? 'pill pill-amber' : 'pill pill-emerald';
+            pillText = 'ACTIVE';
+        }
+        lifePill(pillText, pillClass);
+
+        clock.textContent = (a.status === 'EXPIRED') ? 'EXPIRED'
+          : (a.status === 'NOT_YET_VALID') ? ('unlocks in ' + TokenLifetime.hms(a.nbfSec))
+          : (a.status === 'NO_EXP') ? 'no exp claim'
+          : TokenLifetime.hms(a.remainingSec);
+
+        var p = a.pctConsumed;
+        expEl.textContent = (a.exp === null) ? '—' : new Date(a.exp * 1000).toISOString();
+        ageEl.textContent = (a.ageSec === null) ? '—' : TokenLifetime.compact(a.ageSec);
+        nbfEl.textContent = (a.nbfSec === null) ? '—' : (a.nbfSec <= 0 ? 'unlocked' : TokenLifetime.hms(a.nbfSec));
+
+        if (p === null) { meter.style.width = '0%'; pctEl.textContent = 'no exp/iat'; }
+        else {
+          meter.style.width = p + '%';
+          var cls = 'life-meter-fill';
+          if (p >= 90) cls += ' hot'; else if (p >= 70) cls += ' mid';
+          meter.className = cls;
+          pctEl.textContent = p + '% consumed';
+        }
+        meter.style.transition = 'width 1s linear';
+      }
+
+      function startLifetimeClock() {
+        tickLifetime();
+        setInterval(tickLifetime, 1000);
       }
 
       async function boot() {
@@ -1867,6 +2153,7 @@
         bindEvents();
         await probeBackend();
         await loadBuiltInSample('default-valid');
+        startLifetimeClock();
       }
 
       if (document.readyState === 'loading') {

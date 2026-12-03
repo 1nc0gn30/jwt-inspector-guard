@@ -1,6 +1,6 @@
 {
   "name": "jwt-inspector-guard",
-  "version": "2.7.0",
+  "version": "2.8.1",
   "description": "Zero-Egress Cryptographic JWT Security Auditor, Inspector & Exploit Fuzzer — Desktop Workstation",
   "main": "electron/main.cjs",
   "bin": {
@@ -13,7 +13,7 @@
     "test:ui": "python3 scripts/verify_ui.py",
     "electron": "electron .",
     "app": "electron .",
-    "test:node": "node tests/test_rsa_minter.mjs && node tests/test_tamper_diff.mjs",
+    "test:node": "node tests/test_rsa_minter.mjs && node tests/test_tamper_diff.mjs && node tests/test_token_lifetime.mjs && node tests/test_batch_guard.mjs",
     "test": "python3 -m pytest -q && npm run test:node"
   },
   "keywords": [
