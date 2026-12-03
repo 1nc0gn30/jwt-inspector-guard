@@ -679,6 +679,31 @@
           <div id="mintResult" class="status-banner" aria-live="polite">Configure claims and click Mint &amp; Load Token.</div>
         </div>
       </div>
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="card">
+          <div class="card-header">
+            <h2>Mint Signed RSA-2048 Token (RS256 / RS384 / RS512)</h2>
+          </div>
+          <label for="rsaAlg" class="field-label">Signing Algorithm</label>
+          <select id="rsaAlg">
+            <option value="RS256">RS256 (RSA-SHA256)</option>
+            <option value="RS384">RS384 (RSA-SHA384)</option>
+            <option value="RS512">RS512 (RSA-SHA512)</option>
+          </select>
+          <div style="margin-top:12px;">
+            <label for="rsaPayload" class="field-label">Payload Claims JSON</label>
+            <textarea id="rsaPayload" rows="5"></textarea>
+          </div>
+          <div style="margin-top:12px;">
+            <label for="rsaKid" class="field-label">Key ID (kid)</label>
+            <input id="rsaKid" type="text" value="ephemeral-rsa2048">
+          </div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button id="mintRsaBtn" class="btn-sapphire" type="button">Generate RSA Keypair &amp; Mint</button>
+          </div>
+          <div id="rsaMintResult" class="status-banner" aria-live="polite">Generates a fresh RSA-2048 keypair in-browser (Web Crypto, zero egress), signs your payload, loads the token into the inspector, and drops the public JWK into the verifier.</div>
+        </div>
+      </div>
     </section>
 
     <!-- PANEL 3: Tamper & Weak-Secret Cracker -->
@@ -826,6 +851,7 @@
   </footer>
 
   <script src="tamper_diff.js"></script>
+  <script src="rsa_minter.js"></script>
   <script>
     (function () {
       'use strict';
@@ -1364,6 +1390,33 @@
         }
       }
 
+      async function mintRsaAction() {
+        var out = document.getElementById('rsaMintResult');
+        try {
+          if (typeof RsaMinter === 'undefined') {
+            setBanner(out, 'status-err', 'rsa_minter.js failed to load (Web Crypto unavailable?).');
+            return;
+          }
+          var alg = document.getElementById('rsaAlg').value;
+          var kid = (document.getElementById('rsaKid').value || 'ephemeral-rsa2048').trim() || 'ephemeral-rsa2048';
+          var payloadObj;
+          try {
+            payloadObj = JSON.parse(document.getElementById('rsaPayload').value);
+          } catch (e) {
+            setBanner(out, 'status-err', 'Invalid payload JSON: ' + e.message);
+            return;
+          }
+          var minted = await RsaMinter.mintRsaToken({ alg: alg, payload: payloadObj, kid: kid });
+          document.getElementById('tokenInput').value = minted.token;
+          document.getElementById('verifyJwk').value = JSON.stringify(minted.publicJwk, null, 2);
+          setBanner(out, 'status-ok', 'Minted ' + alg + ' JWT with fresh RSA-2048 keypair and loaded public JWK into the verifier.');
+          await inspectActiveToken();
+          await verifySignatureAction();
+        } catch (e) {
+          setBanner(out, 'status-err', 'RSA mint failed: ' + e.message);
+        }
+      }
+
       async function mintHmacAction() {
         var out = document.getElementById('mintResult');
         var alg = document.getElementById('mintAlg').value;
@@ -1750,6 +1803,7 @@
 
         document.getElementById('verifyBtn').addEventListener('click', verifySignatureAction);
         document.getElementById('mintEs256DemoBtn').addEventListener('click', generateEs256Demo);
+        document.getElementById('mintRsaBtn').addEventListener('click', mintRsaAction);
         document.getElementById('mintBtn').addEventListener('click', mintHmacAction);
 
         document.querySelectorAll('[data-tamper]').forEach(function (btn) {
@@ -1798,6 +1852,15 @@
           iss: 'https://auth.nullai.tech',
           aud: 'https://api.nullai.tech/v2',
           role: 'auditor',
+          iat: now,
+          exp: now + 86400
+        }, null, 2);
+        document.getElementById('rsaPayload').value = JSON.stringify({
+          sub: 'operator_1nc0gn30',
+          iss: 'https://auth.nullai.tech',
+          aud: 'https://api.nullai.tech/v2',
+          role: 'auditor',
+          rsa_demo: true,
           iat: now,
           exp: now + 86400
         }, null, 2);
