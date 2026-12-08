@@ -1,183 +1,118 @@
 <div align="center">
-  <img src="assets/hero-banner.svg" alt="JWT Inspector Guard banner" width="100%" />
-</div>
 
 # JWT Inspector Guard
 
+Offline JWT decoder, HMAC/RSA/ECDSA verifier, claims validator, linter, DPoP tool, and JWKS simulator (Python stdlib only).
+
 [![CI](https://github.com/1nc0gn30/jwt-inspector-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/1nc0gn30/jwt-inspector-guard/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
-[![Port](https://img.shields.io/badge/loopback-127.0.0.1%3A8124-38BDF8?style=flat-square)](#port)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue?style=flat-square)](pyproject.toml)
+[![Port 8124](https://img.shields.io/badge/loopback-127.0.0.1%3A8124-lightgrey?style=flat-square)](#quickstart)
 
-Offline JSON Web Token (JWT / JWS) decoder, HMAC signature verifier, claims validator, security linter, RFC 9449 DPoP proof tool, and JWKS rotation simulator. Ships as a Python CLI, a stdio MCP server, a loopback REST API, and a single-file browser workstation. The Python core uses only the standard library.
+</div>
 
-- Zoth Studio v2 dossier: https://zoth.nullai.tech/tools/jwt-inspector-guard
-- Source: https://github.com/1nc0gn30/jwt-inspector-guard
+| Python | Dependencies | Default bind | Test command |
+| :--- | :--- | :--- | :--- |
+| `>=3.9` | `0` (stdlib only) | `127.0.0.1:8124` | `python3 -m pytest -q` |
 
-## What It Does
-
-- Decodes compact JWTs into JOSE header, claims payload, and signature, with Base64URL padding normalization.
-- Verifies and signs `HS256`, `HS384`, `HS512` using constant-time `hmac.compare_digest` (rejecting `alg: none` by default unless `--allow-none` is explicitly provided), plus pure-Python NIST P-256 ECDSA (`ES256`) and RSA PKCS#1 v1.5 (`RS256`/`RS384`/`RS512`) JWK signature verification.
-- Validates RFC 7519 claims (`exp`, `nbf`, `iat`, `iss`, `aud`) with configurable clock-skew leeway.
-- Lints tokens for known weaknesses: `alg: none` (CVE-2015-9235, including case variants such as `nOnE`), RSA/HMAC algorithm confusion, header injection (`jku`, `x5u`, `jwk`, `kid` path traversal), weak HMAC secrets (`1,954`-word dictionary), and sensitive data in the payload. Produces a score, grade, and recommendations.
-- Creates and cryptographically verifies RFC 9449 ECDSA P-256 (`ES256`) DPoP proofs (`htm`/`htu` binding, `ath` access-token hash, `cnf.jkt` RFC 7638 thumbprint, `jti` replay cache, fail-closed forged-signature rejection).
-- Simulates JWKS key lifecycles (`active -> retiring -> revoked`) and audits external JWKS files.
-- Empirically benchmarks constant-time vs early-exit signature comparison to measure timing side channels.
-
-All processing happens locally with zero external CDN requests and zero cloud uploads. The dual-theme browser UI performs decoding, auditing, HS/RS/ES JWK verification, and ES256 DPoP signing with Web Crypto and integrates directly with the hardened `127.0.0.1:8124` REST API.
-
-## How It Works
-
-```mermaid
-flowchart LR
-    CLI["jwt-inspector-guard / jwt-guard"] --> CORE["src/jwt_inspector_guard"]
-    MCP["MCP client"] -->|"stdio JSON-RPC 2.0"| MCPSRV["mcp_server.py"]
-    UI["public/index.html"] --> HTTP["server.py -> ui_server.py (127.0.0.1:8124)"]
-    MCPSRV --> CORE
-    HTTP --> CORE
-```
-
-| Module | Responsibility |
-| :--- | :--- |
-| `token_parser.py`, `base64_url.py` | Compact JWT parsing and Base64URL codec |
-| `claims_validator.py` | RFC 7519 temporal / issuer / audience checks |
-| `crypto_engine.py` | HMAC signing and constant-time verification |
-| `security_linter.py` | Vulnerability detection, scoring, secret cracking |
-| `dpop_guard.py` | RFC 9449 DPoP proof creation and verification |
-| `jwks_manager.py` | JWKS rotation simulation and RFC 7638 thumbprints |
-| `timing_defense.py` | Comparison timing benchmarks |
-| `ui_server.py` | Threaded HTTP server for `public/` and `/api/*` |
-| `mcp_server.py` | JSON-RPC 2.0 MCP server over stdio |
-| `cli.py` | argparse CLI dispatcher |
-
-Additional launchers:
-
-- `bin/jwt-inspector-guard` — Portable ZothOS Python CLI wrapper resolving `~/NullAITech/jwt-inspector-guard` or `/opt/jwt-inspector-guard` without overriding caller `cwd`, delegating `--status` to `:8124/health`, and redacting home paths in `--json`.
-- `bin/jwt-inspector-guard-tui` — Live Unicode `U+2800` Braille telemetry TUI displaying real `:8124` status, 25-sample Shannon entropy spectrum, 1,954-secret wordlist size, and live ECDSA P-256 DPoP self-check (`--status`, `--json`).
-- `jwt-inspector-guard.desktop` — Linux desktop entry launching `/usr/local/bin/jwt-inspector-guard serve --open` and the Braille TUI via `zoth-konsole`.
-
-## Install
-
-Requires Python 3.9+. Node.js is only needed for the `bin/jwt-guard.js` launcher and the optional Electron shell.
+## 30-Second Quickstart
 
 ```bash
 git clone https://github.com/1nc0gn30/jwt-inspector-guard.git
 cd jwt-inspector-guard
 python3 -m pip install -e .
-
-# Verify
 jwt-inspector-guard --version
-jwt-inspector-guard --help
-
-# Start the web UI + REST API on http://127.0.0.1:8124
-python3 server.py
-# or: npm start
-# or: jwt-inspector-guard serve --no-browser
+jwt-inspector-guard catalog -g weak-secret-jwt | xargs -I{} jwt-inspector-guard audit "{}"
+python3 server.py  # UI + REST at http://127.0.0.1:8124 (or: npm start)
 ```
 
-Optional desktop shell:
+## How It Fits Together
 
-```bash
-npm install
-npm run app
+```mermaid
+flowchart LR
+    CLI["jwt-inspector-guard / jwt-guard"] --> CORE["src/jwt_inspector_guard"]
+    MCP["MCP client -- stdio"] --> MS["mcp_server.py"]
+    WEB["public/index.html"] --> SRV["server.py / ui_server.py :8124"]
+    MS --> CORE
+    SRV --> CORE
 ```
 
-## CLI Reference
+## CLI & API
 
-Entry points: `jwt-inspector-guard` and `jwt-guard` (both map to `jwt_inspector_guard.cli:main`). Global flags `--no-color`, `-q/--quiet`, `-v/--version` are accepted before or after a subcommand. Most subcommands accept `--json`. Tokens may be passed as an argument or piped on stdin.
+Entry points `jwt-inspector-guard` and `jwt-guard` map to `jwt_inspector_guard.cli:main` (`pyproject.toml`). Tokens pass as argument or stdin. Most commands accept `--json`.
 
-| Command | Purpose |
+| Command | Use |
 | :--- | :--- |
-| `--json` | Print platform and crypto diagnostics as JSON |
-| `--status` | Probe `http://127.0.0.1:8124/health` and print a JSON status object |
-| `decode [TOKEN]` | Decode header / payload / signature |
-| `verify [TOKEN] -s SECRET [-a ALG] [--iss] [--aud] [--leeway]` | Verify signature and claims |
+| `decode [TOKEN]` | Decode header, payload, signature |
+| `verify [TOKEN] -s SECRET [-a ALG] [--iss] [--aud] [--leeway]` | Verify signature and `exp`/`nbf`/`iat`/`iss`/`aud` |
 | `encode -p PAYLOAD [-s SECRET] [-a ALG] [--exp] [--sub] [--iss] [--aud] [--header]` | Mint and sign a token |
-| `audit [TOKEN] [-s SECRET]` | Security lint report and score |
-| `crack [TOKEN] [-w WORDLIST] [--max-attempts N]` | Dictionary attack on HMAC secret |
-| `samples` / `catalog [-c CATEGORY] [-g NAME]` | Built-in sample tokens and CVE vectors |
-| `serve [--host H] [-p PORT] [--no-browser]` | Web UI + REST API (default `127.0.0.1:8124`) |
-| `mcp` | MCP stdio server |
-| `diagnostics` / `doctor` / `platform` | Platform and crypto diagnostics |
-| `test` | Built-in self-test runner |
+| `audit [TOKEN] [-s SECRET]` | Lint (`none` alg, alg confusion, `jku`/`x5u`/`jwk`/`kid`, weak secret, payload data) with score |
+| `crack [TOKEN] [-w WORDLIST] [--max-attempts N]` | Dictionary check of HMAC secret |
+| `samples` / `catalog [-c CATEGORY] [-g NAME]` | List built-in sample and CVE vectors |
 | `jwks [--rotate] [-f FILE] [--resolve TOKEN]` | JWKS audit and rotation simulation |
-| `timing [--test-vulnerable] [--trials N]` | Comparison timing benchmark |
-| `dpop-create [-m METHOD] [-u URL] [-t TOKEN] [-n NONCE]` | Create a DPoP proof |
-| `dpop-verify PROOF [-m] [-u] [-t] [-n] [--jkt=THUMBPRINT] [--max-age]` | Verify a DPoP proof (use `--jkt=` form; base64url thumbprints can begin with `-`) |
+| `timing [--test-vulnerable] [--trials N]` | Constant-time comparison benchmark |
+| `dpop-create [-m METHOD] [-u URL] [-t TOKEN] [-n NONCE]` | Create RFC 9449 DPoP proof |
+| `dpop-verify PROOF [-m] [-u] [-t] [-n] [--jkt=THUMBPRINT] [--max-age]` | Verify DPoP proof |
+| `serve [--host H] [-p PORT] [--no-browser]` | Web UI + REST API (default `127.0.0.1:8124`) |
+| `mcp` | MCP stdio server (`python3 -m jwt_inspector_guard mcp`) |
+| `diagnostics` / `doctor` / `platform`, `test` | Platform diagnostics, built-in self-test |
 
-Examples:
+REST base `http://127.0.0.1:8124` (`server.py`; `PORT` or `JWT_GUARD_PORT` overrides). `GET /health`, `/api/health`. `POST`:
 
-```bash
-jwt-inspector-guard catalog
-TOKEN=$(jwt-inspector-guard catalog -g weak-secret-jwt)
-jwt-inspector-guard audit "$TOKEN" --json
-jwt-inspector-guard crack "$TOKEN"
-jwt-inspector-guard encode -p '{"sub":"usr_42"}' -s 'replace-with-a-long-random-secret' --exp 3600
-jwt-inspector-guard dpop-create -m POST -u https://api.example.com/v1/orders --json
-```
-
-## MCP and REST Reference
-
-### MCP (stdio)
-
-```json
-{
-  "mcpServers": {
-    "jwt-inspector-guard": {
-      "command": "python3",
-      "args": ["-m", "jwt_inspector_guard", "mcp"]
-    }
-  }
-}
-```
-
-Tools: `jwt_decode`, `jwt_verify`, `jwt_encode`, `jwt_audit_security`, `jwt_crack_secret`, `jwt_list_samples`, `jwt_diagnostics`, `jwt_audit_jwks`, `jwt_timing_defense_audit`, `jwt_create_dpop_proof`, `jwt_verify_dpop_proof`.
-
-### REST (`server.py`, `127.0.0.1:8124`)
-
-`POST` routes take a JSON body and reject cross-origin requests (Origin guard).
-
-| Method | Route | Description |
-| :--- | :--- | :--- |
-| `GET` | `/health`, `/api/health` | Health and version |
-| `POST` | `/api/decode` | Decode token |
-| `POST` | `/api/verify`, `/api/validate` | Signature / claims validation |
-| `POST` | `/api/audit` | Security lint report |
-| `POST` | `/api/inspect` | Decode + validate + audit in one call |
-| `POST` | `/api/catalog` | Sample tokens |
-| `POST` | `/api/crack` | Weak-secret dictionary attack |
-| `POST` | `/api/mint` | Sign a new token |
-| `POST` | `/api/entropy` | Secret entropy estimate |
-| `POST` | `/api/tamper` | Header/payload tampering helpers |
-| `POST` | `/api/jwks` | JWKS audit / rotation |
-| `POST` | `/api/timing` | Timing benchmark |
-| `POST` | `/api/dpop/create`, `/api/dpop/verify` | DPoP proofs |
+| Route | Action |
+| :--- | :--- |
+| `/api/decode` | Decode token |
+| `/api/verify`, `/api/validate` | Signature and claims check |
+| `/api/audit`, `/api/inspect` | Lint report; decode + validate + audit |
+| `/api/catalog`, `/api/crack`, `/api/mint` | Samples; dictionary check; sign token |
+| `/api/entropy`, `/api/tamper` | Secret entropy; tamper helpers |
+| `/api/jwks`, `/api/timing` | JWKS audit; timing benchmark |
+| `/api/dpop/create`, `/api/dpop/verify` | DPoP proofs |
+| `/api/diagnostics` | Platform diagnostics |
 
 ```bash
 curl -s http://127.0.0.1:8124/health
 curl -s -X POST http://127.0.0.1:8124/api/catalog -H 'Content-Type: application/json' -d '{}'
 ```
 
-## Port
+MCP stdio (`mcp_server.py`): `jwt_decode`, `jwt_verify`, `jwt_encode`, `jwt_audit_security`, `jwt_crack_secret`, `jwt_list_samples`, `jwt_diagnostics`, `jwt_audit_jwks`, `jwt_timing_defense_audit`, `jwt_create_dpop_proof`, `jwt_verify_dpop_proof`.
 
-`127.0.0.1:8124` — matches the `jwt-inspector-guard` entry in Zoth Studio v2 `tools.json`. Override with `PORT` (for `server.py`, `bin/jwt-guard.js`, `electron/main.cjs`) or `JWT_GUARD_PORT` / `--port` (for `jwt-inspector-guard serve`). On ZothOS v3.4.0 the `jwt-guard` binary and `jwt-inspector.desktop` launcher use the same port.
-
-## Testing
-
-```bash
-python3 -m pip install pytest
-python3 -m pytest -q          # or: npm test
-jwt-inspector-guard test      # built-in self-test
+```json
+{ "mcpServers": { "jwt-inspector-guard": { "command": "python3", "args": ["-m", "jwt_inspector_guard", "mcp"] } } }
 ```
 
-Server tests bind to ephemeral ports. `scripts/verify_ui.py` is an optional Playwright harness for triple-viewport UI checks against a running server (`JWT_GUARD_URL`).
+## Tests
 
-## Support
+```bash
+python3 -m pytest -q   # or: npm test
+jwt-inspector-guard test
+```
 
-JWT Inspector Guard is 100% free, open-access, and unlocked software with zero paywalls. Optional community support is available via:
+Server tests bind ephemeral ports. `scripts/verify_ui.py` checks a running server (`JWT_GUARD_URL`).
 
-- **Stripe**: [☕ Buy Us a Coffee](https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X)
-- **Solana Tip**: `GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK` (`solana:GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK`)
+<details>
+<summary>Repository tree</summary>
+
+```
+server.py                  # loopback Web + REST entry (127.0.0.1:8124)
+pyproject.toml             # pip metadata, console scripts, pytest config
+package.json               # npm start/serve/test, bin/jwt-guard.js
+bin/jwt-guard.js           # node launcher
+bin/jwt-inspector-guard    # shell wrapper
+bin/jwt-inspector-guard-tui# status TUI
+src/jwt_inspector_guard/   # cli.py mcp_server.py ui_server.py token_parser.py
+                           # base64_url.py claims_validator.py crypto_engine.py
+                           # security_linter.py dpop_guard.py jwks_manager.py
+                           # timing_defense.py catalog.py models.py
+public/index.html          # browser workstation
+tests/                     # pytest suite (test_*.py)
+scripts/verify_ui.py       # UI check harness
+electron/main.cjs          # desktop shell
+LICENSE                    # MIT
+```
+
+</details>
 
 ## License
 
-MIT License — Engineered by Neal Frazier Tech ([`@1nc0gn30`](https://github.com/1nc0gn30)) • [NullAI Platform](https://nullai.tech). See [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Built by Neal Frazier Tech ([@1nc0gn30](https://github.com/1nc0gn30)) for the [NullAI Platform](https://nullai.tech).
